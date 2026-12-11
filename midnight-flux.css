@@ -237,6 +237,7 @@ body {
     --flux-top-bar-button-position: var(--midnight-top-bar-button-position); /* off: default position, hide: hide buttons completely, serverlist: move inbox button to server list, titlebar: move inbox button to channel titlebar (will hide title) */
     --flux-top-bar-title-position: var(--midnight-top-bar-title-position); /* off: default centered position, hide: hide title completely, left: left align title (like old discord) */
     --flux-subtle-top-bar-title: var(--midnight-subtle-top-bar-title); /* off: default, on: hide the icon and use subtle text color (like old discord) */
+    --flux-tab-bar-glass: on; /* set to off to remove the native tab bar glass */
     --flux-custom-window-controls: var(--midnight-custom-window-controls); /* off: default window controls, on: custom window controls */
     --flux-window-control-size: var(--midnight-window-control-size); /* size of custom window controls */
     --flux-custom-dms-icon: var(--midnight-custom-dms-icon); /* off: use default discord icon, hide: remove icon entirely, custom: use custom icon */
@@ -302,6 +303,12 @@ body {
     --chatbar-height: var(--flux-chatbar-height);
     --small-user-panel: var(--flux-small-user-panel);
     font-weight: var(--flux-font-weight);
+}
+
+/* Give native tabs a full-height row and keep the trailing controls in it. */
+html.refresh-title-bar-large > body {
+    --top-bar-height: 40px;
+    --top-bar-button-position: off;
 }
 
 :root {
@@ -536,6 +543,50 @@ body::before {
  * Opacity is applied to the panel background rather than the whole element so
  * text, icons, media, and interactive controls remain fully opaque.
  */
+html.refresh-title-bar-large [class^="base_"][data-fullscreen="false"] {
+    & > [data-window-chrome="true"] {
+        & > [class^="leading_"] {
+            margin-inline: var(--gap);
+
+            & > [class^="tabBar_"] {
+                --custom-channel-tab-background: transparent;
+            }
+        }
+
+        & > [class^="trailing_"] {
+            margin-inline-end: var(--gap);
+        }
+    }
+
+    @container body style(--flux-tab-bar-glass: on) {
+        /* Reserve the native row plus the panel's block margins and padding. */
+        --custom-app-top-bar-height: calc(var(--top-bar-height) + 4 * var(--gap));
+
+        & > [data-window-chrome="true"] {
+            --custom-app-top-bar-height: var(--top-bar-height);
+            margin: var(--gap);
+            padding-block: var(--gap);
+            isolation: isolate;
+
+            & > [class^="trailing_"] {
+                margin-block: var(--gap);
+            }
+
+            &::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+                border: var(--border-thickness) solid var(--border-subtle);
+                border-radius: var(--flux-panel-border-radius);
+                background-color: rgb(from var(--bg-3) r g b / var(--flux-sidebar-opacity));
+                backdrop-filter: var(--panel-backdrop-filter);
+            }
+        }
+    }
+}
+
 [class*="sidebarList_"] {
     border-radius: var(--flux-panel-border-radius);
     background-color: rgb(
@@ -598,6 +649,16 @@ body::before {
 [data-list-item-id="guildsnav___home"]:hover [class*="childWrapper_"]::before {
     animation-duration: var(--flux-dms-hover-duration) !important;
 }
+
+/* Match the floating stream preview title and heading to its helper text. */
+[class^="pictureInPictureVideo_"] [class^="headerTitle_"] > h2 {
+    --text-overlay-light: var(--primary-200);
+}
+
+[class^="pictureInPictureVideo_"] [class*="header_"]:has(+ [class*="description_"]) {
+    color: var(--primary-200);
+}
+
 :fullscreen,
 :-webkit-full-screen {
     --gap: 0px !important;
