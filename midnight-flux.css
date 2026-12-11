@@ -543,6 +543,21 @@ body::before {
  * Opacity is applied to the panel background rather than the whole element so
  * text, icons, media, and interactive controls remain fully opaque.
  */
+/* Align settings window controls with the main native tab bar. */
+html.refresh-title-bar-large [class^="bar_"][class*="systemBar_"] {
+    & > [class^="trailing_"] {
+        margin-inline-end: var(--gap);
+    }
+
+    @container body style(--flux-tab-bar-glass: on) {
+        inset-block-start: calc(2 * var(--gap));
+
+        & > [class^="trailing_"] {
+            margin-inline-end: calc(2 * var(--gap));
+        }
+    }
+}
+
 html.refresh-title-bar-large [class^="base_"][data-fullscreen="false"] {
     & > [data-window-chrome="true"] {
         & > [class^="leading_"] {
