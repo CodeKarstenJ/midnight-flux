@@ -665,6 +665,15 @@ html.refresh-title-bar-large [class^="base_"][data-fullscreen="false"] {
     animation-duration: var(--flux-dms-hover-duration) !important;
 }
 
+/* Keep screen-sharing controls readable and the footer flush with its dialog. */
+[role="dialog"] [class^="sourceOverlayCTA_"] {
+    color: var(--text-1);
+}
+
+[role="dialog"] [class^="footer_"]:has([class*="sourceOrPresetName_"]) {
+    background: transparent;
+}
+
 /* Match the floating stream preview title and heading to its helper text. */
 [class^="pictureInPictureVideo_"] [class^="headerTitle_"] > h2 {
     --text-overlay-light: var(--primary-200);
